@@ -18,10 +18,16 @@ DIGESTS = {
 }
 
 
+RELEASE_DIGESTS = {
+    COMP: "94087166536af1d103a4121feef24828ef751ddf5f30738d748db80259460cac",
+    AUDIT: "c6f4ff0b50541048e411b78567b88dabc1af709215c85c04cb304448fcea9a69",
+}
+
+
 def stage(archive, dest, prefixes):
     """Read only fixed-version numerical inputs. Never execute archive scripts."""
     with archive.open('rb') as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != DIGESTS[archive.name]:
+        if hashlib.file_digest(stream, "sha256").hexdigest() not in (DIGESTS[archive.name], RELEASE_DIGESTS[archive.name]):
             raise ValueError(f"Unexpected revision of {archive.name}. Use the original unmodified ZIP.")
         with zipfile.ZipFile(stream) as z:
             for name in z.namelist():

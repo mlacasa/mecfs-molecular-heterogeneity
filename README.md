@@ -12,7 +12,24 @@ Python and R code for studying how molecular profiles vary **between people** an
 | Verify results from processed cohort inputs | [Staging](scripts/stage_inputs.py) and [verification](scripts/verify_cohort.py) | Local input map, original companion and authorised inputs |
 | Inspect the analyses and sensitivity checks | [Applications](applications) and [robustness](robustness) | Cohort-specific prerequisites below |
 
-This repository contains source code and this README only. The first example runs without any study files, network access or credentials once the dependencies are installed. For access to the separate input packages, contact the study team through [GitHub Issues](https://github.com/mlacasa/mecfs-molecular-heterogeneity/issues) using their filenames. Never post personal data, clinical records, access credentials or private paths in an issue.
+## Download tables and analysis files
+
+[Release v1.0.0](https://github.com/mlacasa/mecfs-molecular-heterogeneity/releases/tag/v1.0.0) provides the two workbooks, six archives and SHA-256 checksums. The source tree contains only code and this README. Download the files below separately from the source tree.
+
+| File | Contents |
+| --- | --- |
+| [Supplementary_Tables.xlsx](https://github.com/mlacasa/mecfs-molecular-heterogeneity/releases/download/v1.0.0/Supplementary_Tables.xlsx) | Tables S1–S28 and supporting worksheets. The Supplement map identifies the sheets for S23–S28. |
+| [Longitudinal_Tables.xlsx](https://github.com/mlacasa/mecfs-molecular-heterogeneity/releases/download/v1.0.0/Longitudinal_Tables.xlsx) | Tables S30–S54. Use S44 for the current results. S44old preserves the earlier estimates. |
+| [D138_Figure_Code.zip](https://github.com/mlacasa/mecfs-molecular-heterogeneity/releases/download/v1.0.0/D138_Figure_Code.zip) | Start here for all 18 graphics. Includes aggregate inputs and Python scripts. |
+| [D138_Analysis_Companion.zip](https://github.com/mlacasa/mecfs-molecular-heterogeneity/releases/download/v1.0.0/D138_Analysis_Companion.zip) | Core analysis workflows, numerical checks and workbook assembly. |
+| [D138_Robustness_Reproducibility.zip](https://github.com/mlacasa/mecfs-molecular-heterogeneity/releases/download/v1.0.0/D138_Robustness_Reproducibility.zip) | Sensitivity analyses A1–A5, settings, aggregate results and resampling summaries. |
+| [Supplementary_Data_and_Provenance.zip](https://github.com/mlacasa/mecfs-molecular-heterogeneity/releases/download/v1.0.0/Supplementary_Data_and_Provenance.zip) | Source definitions, feature dictionaries and aggregate results. |
+| [D139_Analysis.zip](https://github.com/mlacasa/mecfs-molecular-heterogeneity/releases/download/v1.0.0/D139_Analysis.zip) | Repeated profiles, paired exercise tests and cross-modal comparisons. |
+| [D140_Analysis.zip](https://github.com/mlacasa/mecfs-molecular-heterogeneity/releases/download/v1.0.0/D140_Analysis.zip) | Updated S44 and paired analyses in S50–S54. |
+
+Table S29 is presented in the separate supplementary methods document. The current figure archive takes precedence over historical numbering in the two earlier D138 workflows. The public versions of these two historical archives exclude rendered figures and execution logs. The scripts and numerical inputs are unchanged.
+
+The first example runs without any study files, network access or credentials once the dependencies are installed. Never post personal data, clinical records, access credentials or private paths in an issue.
 
 ## Quick start
 
@@ -28,7 +45,7 @@ The synthetic example checks the RMS identity, chemical attribution, radial and 
 
 ## Reproduce the current 18 graphics
 
-The [Python drawing sources](figure_code) cover five main figures, twelve supplementary figures and the graphical abstract. The quantitative panels use archived aggregates. Diagram layouts are specified in code. The repository excludes all data, PDFs and rendered graphics.
+The [Python drawing sources](figure_code) cover five main figures, twelve supplementary figures and the graphical abstract. The quantitative panels use archived aggregates. Diagram layouts are specified in code. Download the aggregate inputs from the release above.
 
 Use the Python 3.12 environment above and put the unmodified supplementary archive `D138_Figure_Code.zip` outside the checkout. Run this command from the repository root with a new output directory.
 
@@ -62,7 +79,7 @@ python -B scripts/apply_csv.py baseline.csv blocks.csv groups.csv ../new-results
 
 ## Earlier figure set and numerical tables
 
-Place the original, unmodified `D138_Analysis_Companion.zip` and `D138_Robustness_Reproducibility.zip` side by side in an external directory. Replace the paths below with local paths. The script checks both SHA-256 digests before staging the aggregate inputs in a temporary directory. It executes code from this checkout. It does not run code from the ZIPs or start a new bootstrap.
+Place the unmodified release files `D138_Analysis_Companion.zip` and `D138_Robustness_Reproducibility.zip` side by side in an external directory. Replace the paths below with local paths. The script checks both SHA-256 digests before staging the aggregate inputs in a temporary directory. It executes code from this checkout. It does not run code from the ZIPs or start a new bootstrap.
 
 ~~~sh
 python -B reproduce.py /path/to/archives /path/to/new-results
