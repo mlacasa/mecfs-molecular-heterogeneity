@@ -1,0 +1,42 @@
+args<-commandArgs(trailingOnly=TRUE);stopifnot(length(args)==3)
+w<-args[1];root<-args[2];.libPaths(c(args[3],.Library))
+suppressPackageStartupMessages(library(jsonlite))
+source(file.path(root,'04_scripts/03_qc/ssgsea_tie_average.R'))
+p<-read_json(file.path(w,'inputs/paths.json'),simplifyVector=TRUE)
+b<-readRDS(p$normalization_bundle.rds)
+meta<-read.csv(p$minimal_metadata.csv,check.names=FALSE)
+stopifnot(nrow(meta)==168,!anyDuplicated(meta$sample_id),!anyDuplicated(meta$matrix_column),
+          all(meta$phenotype%in%c('MECFS','HC')),sum(meta$phenotype=='MECFS')==93)
+sets<-strsplit(readLines(p$gmt),'\t');names(sets)<-vapply(sets,`[[`,'',1)
+sets<-lapply(sets,function(s)unique(s[-c(1,2)]));stopifnot(length(sets)==50)
+key<-b$key;unique_symbol<-!is.na(key$gene_name)&nzchar(key$gene_name)&
+  !duplicated(key$gene_name)&!duplicated(key$gene_name,fromLast=TRUE)
+mapped<-lapply(sets,function(s)key$gene_id[unique_symbol&key$gene_name%in%s])
+out<-file.path(w,'results');dir.create(file.path(out,'scores'))
+checks<-list();covers<-list();scores<-list()
+for(branch in names(b$transformed$branches)) {
+ x<-b$transformed$branches[[branch]]$logcpm
+ stopifnot(setequal(colnames(x),meta$matrix_column),!anyDuplicated(colnames(x)))
+ x<-x[,meta$matrix_column,drop=FALSE];colnames(x)<-meta$sample_id
+ g<-lapply(mapped,intersect,rownames(x))
+ cv<-data.frame(pathway=names(sets),catalog_size=lengths(sets),n_mapped=lengths(g),coverage=lengths(g)/lengths(sets))
+ cv$evaluable<-cv$n_mapped>=10&cv$coverage>=.5
+ oldcv<-read.csv(p[[paste0(branch,'_coverage.csv')]])
+ stopifnot(identical(cv$pathway,oldcv$pathway),identical(cv$n_mapped,oldcv$n_mapped),identical(cv$evaluable,oldcv$evaluable))
+ z<-ssgsea_tie_average(x,g[cv$evaluable]);revz<-ssgsea_tie_average(x[nrow(x):1,,drop=FALSE],g[cv$evaluable])
+ err<-max(abs(z-revz));stopifnot(err<1e-9)
+ old<-as.matrix(read.csv(p[[paste0(branch,'_scores.csv')]],row.names=1,check.names=FALSE))
+ old<-old[rownames(z),meta$matrix_column,drop=FALSE]
+ write.csv(z,file.path(out,'scores',paste0(branch,'.csv')))
+ write.csv(data.frame(branch=branch,cv),file.path(out,paste0(branch,'_coverage.csv')),row.names=FALSE)
+ checks[[branch]]<-list(genes=nrow(x),evaluable=nrow(z),n=168,row_reversal_max_error=err,
+  historical_score_max_abs_change=max(abs(z-old)),historical_median_abs_change=median(abs(z-old)),
+  tied_fraction_range=range(vapply(seq_len(ncol(x)),function(j)mean(duplicated(x[,j])|duplicated(x[,j],fromLast=TRUE)),0.0)))
+ scores[[branch]]<-z;covers[[branch]]<-cv
+ cat(branch,':',nrow(z),'scores; max old difference',max(abs(z-old)),'\n')
+}
+stopifnot(max(abs(scores$primary_TMM-scores$primary_RLE))<1e-8)
+write.csv(meta,file.path(out,'analysis_metadata.csv'),row.names=FALSE)
+write_json(list(branches=checks,TMM_RLE_max_error=max(abs(scores$primary_TMM-scores$primary_RLE)),
+ n_people=168,n_case=93,n_control=75,exclusions=0,normalization_recomputed=FALSE),file.path(out,'REPRESENTATION_AUDIT.json'),auto_unbox=TRUE,pretty=TRUE,digits=17)
+capture.output(sessionInfo(),file=file.path(w,'session_info.txt'),append=TRUE)
