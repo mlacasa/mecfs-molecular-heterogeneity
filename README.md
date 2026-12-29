@@ -6,11 +6,13 @@ Python and R code for studying how molecular profiles vary **between people** an
 | --- | --- | --- |
 | Test the calculations on simulated values | [Geometry example](examples/synthetic.py) and [weight checks](examples/weight_checks.py) | Python packages only |
 | Analyse your own feature matrix | [CSV interface](scripts/apply_csv.py) | Baseline features, groups, block definitions and optional follow-up |
-| Regenerate figures and numerical tables | [Reproduction script](reproduce.py) | Two separate aggregate archives |
+| Rebuild the 18 current graphics | [Current renderer](render_current.py) | D138_Figure_Code.zip |
+| Inspect the paired and longitudinal analyses | [Repeated measurements](longitudinal) | D139 and D140 prerequisites below |
+| Regenerate the earlier figures and numerical tables | [Reproduction script](reproduce.py) | Two separate aggregate archives |
 | Verify results from processed cohort inputs | [Staging](scripts/stage_inputs.py) and [verification](scripts/verify_cohort.py) | Local input map, original companion and authorised inputs |
 | Inspect the analyses and sensitivity checks | [Applications](applications) and [robustness](robustness) | Cohort-specific prerequisites below |
 
-This repository contains source code and this README only. The first example runs without any study files, network access or credentials once the dependencies are installed. For access to the two aggregate packages, contact the study team through [GitHub Issues](https://github.com/mlacasa/mecfs-molecular-heterogeneity/issues) using their filenames. Never post personal data, clinical records, access credentials or private paths in an issue.
+This repository contains source code and this README only. The first example runs without any study files, network access or credentials once the dependencies are installed. For access to the separate input packages, contact the study team through [GitHub Issues](https://github.com/mlacasa/mecfs-molecular-heterogeneity/issues) using their filenames. Never post personal data, clinical records, access credentials or private paths in an issue.
 
 ## Quick start
 
@@ -24,6 +26,28 @@ python -B -m examples.weight_checks
 
 The synthetic example checks the RMS identity, chemical attribution, radial and angular decomposition, visit pairing, tied neighbours and partial ranks. The weight checks include correlated blocks and zero dispersion. Expected synthetic RMS ratios rounded to three decimals are 1.057 and 1.050. These examples test the implementation and make no clinical claims.
 
+## Reproduce the current 18 graphics
+
+The [Python drawing sources](figure_code) cover five main figures, twelve supplementary figures and the graphical abstract. The quantitative panels use archived aggregates. Diagram layouts are specified in code. The repository excludes all data, PDFs and rendered graphics.
+
+Use the Python 3.12 environment above and put the unmodified supplementary archive `D138_Figure_Code.zip` outside the checkout. Run this command from the repository root with a new output directory.
+
+~~~sh
+python -B render_current.py /path/to/D138_Figure_Code.zip /path/to/new-figures
+~~~
+
+The launcher verifies the archive checksum, stages the plotting scripts from this checkout alongside their inputs, checks the script versions and renders the PDFs offline. Append `--check-only` for an integrity check. Rendering uses the archived results and does not start statistical analyses.
+
+* [Main layouts](figure_code/extension/plates.py) draw Figures 1, 4 and 5 and the graphical abstract. Figure 4B uses both pre-exercise samples. Panels C and D require both acute response vectors. C shows the median within-person cosine. D compares mean cosines within and between participants using `ger_identity.csv` (S50).
+* [System contrasts](figure_code/scripts/render_systems_v014.py) and [chemical attribution](figure_code/scripts/chemical_figure.py) supply Figures 2 and 3. [Output mapping](figure_code/make_figures.py) identifies the final filenames for all panels, including supplementary Figures S1 to S12.
+
+## Longitudinal analyses
+
+* [D139](longitudinal/D139) supplies the initial analyses of repeated profiles, exercise responses and matched assays in BioMapAI and [Germain et al.](https://insight.jci.org/articles/view/157621). The corresponding inputs and protocols are documented in `D139_Analysis.zip`.
+* [D140](longitudinal/D140) supplies the revised neighbour comparisons (S44) and paired checks (S50 to S54). The initial neighbour estimates are retained as S44old. See `D140_Analysis.zip` for dependencies and checksums.
+
+These source files are provided for inspection. Each longitudinal runner also needs its own archive manifests and authorised input workspace. Follow the README in each matching archive, with D139 preceding D140. No individual data are needed to draw the figures.
+
 ## Apply the geometry to a new dataset
 
 ~~~sh
@@ -36,7 +60,7 @@ python -B scripts/apply_csv.py baseline.csv blocks.csv groups.csv ../new-results
 * `systems.csv` contains within-group root-mean-square pairwise distances, ratios and, where possible, the fraction of same-group comparisons in which the person's own follow-up is closer than another person's. Ties count one half. Comparisons sharing a donor are dependent.
 * `attribution.csv` partitions the patient-minus-control difference in squared RMS by reconstructed feature. A contribution measures dispersion. It does not measure a concentration change or metabolic flux. The [weight calculation](geometry/block_weights.py) gives the share of total squared dispersion in controls.
 
-## Reproduce the figures and tables
+## Earlier figure set and numerical tables
 
 Place the original, unmodified `D138_Analysis_Companion.zip` and `D138_Robustness_Reproducibility.zip` side by side in an external directory. Replace the paths below with local paths. The script checks both SHA-256 digests before staging the aggregate inputs in a temporary directory. It executes code from this checkout. It does not run code from the ZIPs or start a new bootstrap.
 
